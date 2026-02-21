@@ -1,0 +1,601 @@
+body {
+  font-family: Arial, sans-serif;
+  width: 340px;
+  text-align: center;
+  background: linear-gradient(180deg, #1e1e2f, #12121a);
+  color: white;
+  padding: 10px;
+}
+
+h1 {
+  font-size: 20px;
+  margin-bottom: 5px;
+}
+
+h3, h4 {
+  margin: 5px 0;
+}
+
+#board {
+  position: relative; 
+  overflow: hidden;     
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.cell {
+  width: 36px;
+  height: 36px;
+  background-color: #2a2a3d;
+  border-radius: 6px;
+  transition: transform 0.1s, background 0.2s;
+}
+
+.cell:hover {
+  transform: scale(1.05);
+}
+
+.filled {
+  box-shadow: 0 0 6px rgba(0,0,0,0.5);
+}
+
+#pieces-container {
+  display: flex;
+  justify-content: center;   
+  align-items: center;
+  gap: 10px;                
+  margin-top: 10px;          
+  margin-bottom: 6px;
+}
+
+.piece-preview {
+  --box: 62px;              
+  width: var(--box);
+  height: var(--box);
+  display: flex;           
+  align-items: center;      
+  justify-content: center;  
+  cursor: pointer;
+  border-radius: 14px;
+  background-color: #1f1f2e;
+  transition: transform 0.1s, background 0.2s;
+  overflow: hidden;
+}
+
+.piece-preview:hover {
+  transform: scale(1.05);
+}
+
+.selected {
+  background-color: #3a3a55;
+  outline: 2px solid #6dd5fa;
+}
+
+.preview-cell {
+  width: var(--cell, 13px);   
+  height: var(--cell, 13px);
+  background-color: #2a2a3d;
+  border-radius: 4px;
+}
+
+.clear-animation {
+  animation: clearFlash 0.3s ease;
+}
+
+@keyframes clearFlash {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.3); opacity: 0.5; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: white;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.9;
+  animation: particleMove 600ms ease-out forwards;
+}
+
+@keyframes particleMove {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x), var(--y)) scale(0.3);
+    opacity: 0;
+  }
+}
+
+.preview-valid {
+  opacity: 0.4;
+  outline: 2px dashed #ffffff;
+}
+
+.preview-invalid {
+  opacity: 0.35;
+  outline: 2px dashed #ff5757;
+}
+
+.game-header {
+  margin-bottom: 10px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.score-container {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.score-box {
+  background: #1f1f2e;
+  padding: 6px 12px;
+  border-radius: 10px;
+  min-width: 80px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+}
+
+.score-box span {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.score-box div {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.pieces-title {
+  margin-top: 12px;
+  margin-bottom: 4px;
+  font-size: 13px;
+  opacity: 0.8;
+  text-align: center;  
+}
+
+.combo-text {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 22px;
+  font-weight: bold;
+  color: #ffd700;
+  text-shadow: 0 0 10px rgba(255,215,0,0.8);
+  animation: comboAnim 0.9s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes comboAnim {
+  0% {
+    transform: translate(-50%, -60%) scale(0.5);
+    opacity: 0;
+  }
+  40% {
+    transform: translate(-50%, -50%) scale(1.3);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -80%) scale(1);
+    opacity: 0;
+  }
+}
+
+#restartBtn {
+  margin-top: 8px;
+  background: #ff5757;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+#restartBtn:hover {
+  transform: scale(1.05);
+}
+
+/* ===============================
+   TOAST
+================================= */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  background: rgba(20, 20, 30, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  max-width: 90%;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 9999;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-4px);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ===============================
+   MODAL (GAME OVER)
+================================= */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9998;
+}
+
+.modal {
+  background: radial-gradient(120% 120% at 20% 0%, #20203a 0%, #141424 55%, #10101a 100%);
+}
+
+@keyframes modalPop {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-badge {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.08);
+  opacity: 0.95;
+}
+
+.modal-stats {
+  display: flex;
+  gap: 10px;
+  margin: 10px 0 12px;
+}
+
+.modal-stat {
+  flex: 1;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px;
+  padding: 10px;
+  text-align: left;
+}
+
+.modal-stat span {
+  display: block;
+  font-size: 11px;
+  opacity: 0.7;
+  margin-bottom: 4px;
+}
+
+.modal-stat strong {
+  font-size: 18px;
+}
+
+/* melhora o botão primário */
+.btn.primary {
+  background: linear-gradient(180deg, #ff6b6b, #ff3f3f);
+  box-shadow: 0 10px 20px rgba(255, 87, 87, 0.25);
+}
+
+.modal-text {
+  font-size: 13px;
+  opacity: 0.9;
+  margin-bottom: 12px;
+  line-height: 1.35;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.btn {
+  border: none;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn.primary {
+  background: #ff5757;
+  color: white;
+}
+
+.btn.secondary {
+  background: rgba(255,255,255,0.10);
+  color: white;
+}
+
+/* Quando o modal estiver aberto, deixa o fundo "travado" e mais clean */
+body.modal-open .game-header,
+body.modal-open #board,
+body.modal-open #pieces-container,
+body.modal-open .pieces-title,
+body.modal-open #restartBtn {
+  filter: blur(2px);
+  opacity: 0.35;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Esse é o culpado do "terceiro botão" visual */
+body.modal-open #restartBtn {
+  opacity: 0;        /* some */
+  height: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* Overlay mais forte + blur do fundo (premium) */
+.modal-overlay {
+  background: rgba(0,0,0,0.70);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Garante que o modal fique sempre acima de tudo */
+.modal-overlay {
+  z-index: 99999;
+}
+
+/* ======= GAME OVER MODAL (polido) ======= */
+
+.modal-overlay {
+  padding: 14px;                 /* garante espaço nas bordas do popup */
+  background: rgba(0,0,0,0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  align-items: center;
+  justify-content: center;
+}
+
+/* Modal mais compacto e bonito */
+.modal {
+  width: 100%;
+  max-width: 300px;              /* menor pra caber bem no popup */
+  border-radius: 18px;
+  padding: 14px;
+  box-sizing: border-box;        /* evita “estourar” */
+  background: radial-gradient(120% 120% at 15% 0%, #242445 0%, #151528 55%, #10101a 100%);
+  border: 1px solid rgba(255,255,255,0.10);
+  box-shadow: 0 18px 50px rgba(0,0,0,0.60);
+}
+
+/* Cabeçalho do modal: título + badge */
+.modal-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.modal-badge {
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.10);
+  white-space: nowrap;
+}
+
+/* Cards de pontuação e recorde */
+.modal-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* sempre 2 colunas */
+  gap: 10px;
+  margin: 8px 0 10px;
+}
+
+.modal-stat {
+  border-radius: 14px;
+  padding: 10px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.06);
+  min-width: 0;                 /* evita overflow */
+}
+
+.modal-stat span {
+  display: block;
+  font-size: 11px;
+  opacity: 0.75;
+  margin-bottom: 4px;
+}
+
+.modal-stat strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+/* Texto */
+.modal-text {
+  font-size: 12.5px;
+  opacity: 0.9;
+  line-height: 1.35;
+  margin: 0 0 12px;
+}
+
+/* Botões: 2 colunas iguais e com folga */
+.modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn {
+  width: 100%;
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-weight: 900;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+/* Botão secundário mais bonito */
+.btn.secondary {
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.10);
+  color: white;
+}
+
+/* Botão primário com destaque */
+.btn.primary {
+  background: linear-gradient(180deg, #ff6b6b, #ff3f3f);
+  box-shadow: 0 10px 20px rgba(255, 87, 87, 0.22);
+  color: white;
+}
+
+/* Peça flutuante (drag) */
+.drag-piece {
+  position: fixed;
+  z-index: 999999;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  display: grid;
+  gap: 3px;
+
+  background: rgba(0,0,0,0.12);
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 12px;
+  padding: 6px;
+
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+
+body.dragging #board {
+  outline: 2px solid rgba(255,255,255,0.10);
+  box-shadow: 0 0 0 6px rgba(0,0,0,0.12);
+  border-radius: 12px;
+}
+
+.sound-toggle {
+  margin-top: 6px;
+  text-align: center;
+}
+
+#soundToggleBtn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.1);
+  color: white;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+#soundToggleBtn:hover {
+  background: rgba(255,255,255,0.15);
+}
+
+/* ===============================
+   SUPPORT / DOAÇÃO
+================================= */
+.support-box{
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+}
+
+.support-title{
+  font-weight: 900;
+  font-size: 13px;
+  margin-bottom: 2px;
+}
+
+.support-subtitle{
+  font-size: 12px;
+  opacity: 0.8;
+  margin-bottom: 10px;
+}
+
+.support-actions{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.support-btn{
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  padding: 10px 10px;
+  font-weight: 900;
+  font-size: 12px;
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+
+.support-btn:active{
+  transform: scale(0.98);
+}
+
+.support-btn.pix{
+  background: rgba(0, 200, 83, 0.20);
+  border: 1px solid rgba(0, 200, 83, 0.35);
+  color: white;
+}
+
+.support-btn.bmac{
+  background: rgba(255, 193, 7, 0.18);
+  border: 1px solid rgba(255, 193, 7, 0.35);
+  color: white;
+}
+
+/* Toast sempre nítido e acima do modal */
+.toast {
+  z-index: 1000000; /* maior que o modal */
+  filter: none !important;
+  opacity: 1;
+}
+
+/* Quando modal estiver aberto, posiciona toast mais para cima */
+body.modal-open .toast {
+  bottom: 90px; /* sobe para não ficar colado no rodapé do popup */
+}

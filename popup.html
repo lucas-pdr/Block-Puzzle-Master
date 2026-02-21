@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Block Puzzle Master</title>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+<div class="game-header">
+  <div class="title">Block Puzzle Master</div>
+
+  <div class="score-container">
+    <div class="score-box">
+      <span>Pontos</span>
+      <div id="score">0</div>
+    </div>
+
+    <div class="sound-toggle">
+  <button id="soundToggleBtn">🔊 Som: ON</button>
+</div>
+
+    <div class="score-box">
+      <span>Recorde</span>
+      <div id="highscore">0</div>
+    </div>
+  </div>
+</div>
+
+<div id="board"></div>
+
+<button id="restartBtn">Reiniciar</button>
+
+<div class="pieces-title">Peças</div>
+<div id="pieces-container"></div>
+
+<!-- Toast (mensagens rápidas) -->
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<!-- Modal Game Over -->
+<div id="modalOverlay" class="modal-overlay hidden" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-title" id="modalTitle">
+    <span>Fim de jogo</span>
+    <span class="modal-badge" id="modalBadge">Sem jogadas</span>
+  </div>
+
+  <div class="modal-stats">
+    <div class="modal-stat">
+      <span>Pontuação</span>
+      <strong id="finalScore">0</strong>
+    </div>
+    <div class="modal-stat">
+      <span>Recorde</span>
+      <strong id="finalHighScore">0</strong>
+    </div>
+  </div>
+
+  <div class="modal-text" id="gameOverText">Tente novamente e bata seu recorde!</div>
+
+  <div class="modal-actions">
+    <button id="closeModalBtn" class="btn secondary">Fechar</button>
+    <button id="restartModalBtn" class="btn primary">Reiniciar</button>
+  </div>
+
+  <!-- Apoio / Doação -->
+<div class="support-box" aria-label="Apoiar o desenvolvedor">
+  <div class="support-title">Did you enjoy the game?</div>
+  <div class="support-subtitle">Support the developer (optional)</div>
+
+  <div class="support-actions">
+    <button id="pixDonateBtn" class="support-btn pix">🇧🇷 Apoiar via Pix</button>
+    <button id="bmacDonateBtn" class="support-btn bmac">🌍 Buy me a coffee</button>
+  </div>
+</div>
+</div>
+</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
